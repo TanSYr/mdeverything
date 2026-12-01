@@ -24,6 +24,12 @@ A useful idea should not stay trapped in a timeline. Paste a video link or drop 
 
 > **Desktop preview · v0.2.0.** macOS and Windows installers include the speech engine and runtimes. No Python setup. Initial installers are unsigned; see the [installation guide](docs/installation.md#desktop-installers). Website compatibility depends on yt-dlp and can change; “everything” is the direction, not a guarantee that every link works.
 
+The **0.2.2 source/local build** adds WeChat public article conversion (body, metadata and embedded images; Markdown/JSON, no speech model) and an independent Bilibili resolver with backup audio sources and verified range downloads. Other video platforms continue through yt-dlp. This fix is not included in the v0.2.0 download linked below; see [download fallback details](docs/installation.md#bilibili-download-fallback-021-local-candidate).
+
+In the 0.2.5 local build, select **Video only** to download an MP4 without a speech model, or **Transcript and video** to keep both. Click **Save video** to export the MP4.
+
+Local build **0.2.7** automatically tries Douyin’s official public player when yt-dlp receives a 403 or requests fresh cookies. This works with video downloads and transcription.
+
 ### See the real workflow
 
 ![Original subtitles → document preview → raw Markdown](docs/demo.gif)
@@ -31,7 +37,7 @@ A useful idea should not stay trapped in a timeline. Paste a video link or drop 
 ## Why mdeverything?
 
 - **Captions first.** Reuse existing subtitles when available. Skip speech inference and the media download when captions work.
-- **Local speech recognition.** For recordings and videos without usable captions, run faster-whisper on your own CPU. Model weights download on first use.
+- **Local speech recognition.** For recordings and videos without usable captions, use local Whisper. The 0.2.3 Apple Silicon desktop build uses Metal GPU acceleration; Intel and Windows use faster-whisper on CPU. Model weights download on first use.
 - **Evidence stays attached.** Keep the full transcript, source metadata, available chapters, and timestamps. YouTube/Bilibili timestamps link back to the source; other sites link to the original page.
 - **A workspace, not a command to memorize.** Batch links, drop files, follow real progress, cancel, retry, search history and preview the document.
 - **Portable by default.** Download Markdown, SRT and JSON. Bring the Markdown to Obsidian, your editor, Git or an AI conversation.
@@ -108,7 +114,7 @@ mde convert --batch inputs.txt -o ./notes
 mde doctor
 ```
 
-Every input gets its own folder containing `document.md`, `document.srt` and `document.json`. Existing output folders are never overwritten. CLI returns a nonzero exit code if any input fails.
+Every input gets its own folder containing `document.md` and `document.json`; timed media/subtitles also get `document.srt`. Existing output folders are never overwritten. CLI returns a nonzero exit code if any input fails.
 
 [Full installation and troubleshooting guide →](docs/installation.md)
 
@@ -139,14 +145,15 @@ Read the [complete generated example](examples/demo.md). All example text is ori
 
 | Input | How it works | Notes |
 | --- | --- | --- |
+| WeChat public articles | Extract article body, metadata and embedded images | Public readable `mp.weixin.qq.com/s` links; Markdown/JSON only |
 | Video URLs | yt-dlp captions → audio → local Whisper | Individual videos, batch up to 20 links per request |
-| MP4, MOV, MKV, WebM and other media | Local faster-whisper | CPU inference; speed depends on model and hardware |
-| MP3, WAV, M4A, FLAC, OGG and other audio | Local faster-whisper | First use downloads model weights |
+| MP4, MOV, MKV, WebM and other media | Embedded text captions, then local Whisper | Metal on Apple Silicon in 0.2.3 |
+| MP3, WAV, M4A, FLAC, OGG and other audio | Local Whisper | First use downloads model weights |
 | SRT / WebVTT | Parse, deduplicate rolling captions, export | UTF-8; no model required |
 
 The [yt-dlp supported-sites list](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) is the upstream reference, **not a tested compatibility guarantee for this release**. Sites may require authentication or restrict access. Use only content you are authorized to access. DRM-protected content and active live streams are not supported.
 
-**Not shipped yet:** playlist expansion, speaker diarization, translation, frame OCR, PDF/web-page conversion or hosted multi-user accounts. See the [roadmap](docs/roadmap.md).
+**Not shipped yet:** playlist expansion, speaker diarization, translation, frame OCR, PDF/general web-page conversion or hosted multi-user accounts. See the [roadmap](docs/roadmap.md).
 
 ## Optional: local AI notes
 

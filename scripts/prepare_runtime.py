@@ -64,6 +64,36 @@ def build_ffmpeg(item, cache, output):
     assert "--enable-gpl" not in configuration.stderr
 
 
+def build_whisper(item, cache, output):
+    source = ROOT / "desktop/.build/whisper"
+    with tarfile.open(fileobj=io.BytesIO(fetch(item, cache)), mode="r:gz") as archive:
+        root = Path(archive.getmembers()[0].name).parts[0]
+        archive.extractall(source, filter="data")
+    src = source / root
+    build = source / "build"
+    subprocess.run(
+        [
+            "cmake",
+            "-S",
+            str(src),
+            "-B",
+            str(build),
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DGGML_NATIVE=OFF",
+            "-DGGML_METAL=ON",
+            "-DGGML_METAL_EMBED_LIBRARY=ON",
+            "-DWHISPER_BUILD_TESTS=OFF",
+            "-DWHISPER_BUILD_SERVER=OFF",
+        ],
+        check=True,
+    )
+    subprocess.run(["cmake", "--build", str(build), "--target", "whisper-cli", "--parallel", "4"], check=True)
+    shutil.copy2(build / "bin/whisper-cli", output / "bin/mde-whisper-cli")
+    shutil.copy2(src / "LICENSE", output / "licenses/whisper.cpp-LICENSE.txt")
+
+
 def main():
     system = {"Darwin": "darwin", "Windows": "win32"}[platform.system()]
     machine = platform.machine().lower()
@@ -82,6 +112,8 @@ def main():
     binary.mkdir(parents=True)
     licenses.mkdir(parents=True)
     build_ffmpeg(manifest["ffmpeg_source"], cache, output)
+    if "whisper_cpp" in items:
+        build_whisper(items["whisper_cpp"], cache, output)
     node = fetch(items["node"], cache)
     if system == "win32":
         with zipfile.ZipFile(io.BytesIO(node)) as archive:

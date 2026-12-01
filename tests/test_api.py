@@ -130,3 +130,15 @@ def test_preferences_persist_across_app_instances_and_validate(tmp_path):
         assert client.put("/api/preferences", headers=HEADERS, json={"model": "../escape"}).status_code == 422
     with TestClient(create_app(tmp_path), base_url="http://localhost") as client:
         assert client.get("/api/preferences").json() == values
+
+
+def test_audio_upload_limit_and_multipart_size(client, monkeypatch):
+    from mdeverything import api
+
+    assert api.MAX_UPLOAD == 2 * 1024**3
+    monkeypatch.setattr(api, "MAX_UPLOAD", 32)
+    large = client.post("/api/upload", headers=HEADERS, files={"file": ("big.m4a", b"a" * 33)})
+    assert large.status_code == 413
+    ok = client.post("/api/upload", headers=HEADERS, files={"file": ("fit.m4a", b"a" * 32)})
+    assert ok.status_code == 200
+    assert (client.app.state.manager.path(ok.json()["id"]) / "input.m4a").read_bytes() == b"a" * 32

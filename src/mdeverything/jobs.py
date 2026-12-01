@@ -82,7 +82,19 @@ class JobManager:
             db.execute("UPDATE jobs SET payload=? WHERE id=?", (json.dumps(job), job_id))
         return job
 
-    def create(self, source, *, language="auto", model="base", notes=False, upload=None, title=None):
+    def create(
+        self,
+        source,
+        *,
+        language="auto",
+        model="base",
+        notes=False,
+        keep_video=False,
+        video_only=False,
+        upload=None,
+        move_upload=False,
+        title=None,
+    ):
         with self.lock:
             if sum(j["status"] not in TERMINAL for j in self.list()) >= 100:
                 raise ValueError("Queue is full (100 jobs). Wait for a job to finish.")
@@ -92,7 +104,10 @@ class JobManager:
             input_source = source
             if upload:
                 target = folder / ("input" + Path(upload).suffix.lower())
-                shutil.copyfile(upload, target)
+                if move_upload:
+                    Path(upload).replace(target)
+                else:
+                    shutil.copyfile(upload, target)
                 input_source = str(target)
             request = {
                 "input": input_source,
@@ -100,6 +115,8 @@ class JobManager:
                 "language": language,
                 "model": model,
                 "notes": notes,
+                "keep_video": keep_video or video_only,
+                "video_only": video_only,
                 "title": title,
             }
             (folder / "request.json").write_text(json.dumps(request), encoding="utf-8")
@@ -116,6 +133,8 @@ class JobManager:
                 "language": language,
                 "model": model,
                 "notes": notes,
+                "keep_video": keep_video or video_only,
+                "video_only": video_only,
             }
             with self.connect() as db:
                 db.execute("INSERT INTO jobs VALUES (?, ?)", (job_id, json.dumps(job)))
@@ -145,6 +164,8 @@ class JobManager:
                 language=job["language"],
                 model=job["model"],
                 notes=job["notes"],
+                keep_video=request.get("keep_video", False),
+                video_only=request.get("video_only", False),
                 upload=upload,
                 title=request.get("title"),
             )
@@ -268,16 +289,29 @@ class JobManager:
                     error = event["error"]
                 else:
                     self.update(
-                        job_id, **{k: v for k, v in event.items() if k in ("stage", "progress", "title")}
+                        job_id,
+                        **{
+                            k: v
+                            for k, v in event.items()
+                            if k in ("stage", "progress", "title", "video_ready", "video_failed")
+                        },
                     )
         code = process.wait()
         process.stdout.close()
         with self.lock:
             self.process = None
             self.active_id = None
-            if self.get(job_id)["status"] != "cancelled":
-                if code == 0 and (folder / "document.json").is_file():
-                    self.update(job_id, status="done", progress=100, stage="Ready to read")
+            job = self.get(job_id)
+            if job["status"] != "cancelled":
+                video_only = job.get("video_only", False)
+                artifact = "video.mp4" if video_only else "document.json"
+                if code == 0 and (folder / artifact).is_file():
+                    self.update(
+                        job_id,
+                        status="done",
+                        progress=100,
+                        stage="Video ready" if video_only else "Ready to read",
+                    )
                 else:
                     self.update(
                         job_id,

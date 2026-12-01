@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const TERMINAL = new Set(["done", "error", "cancelled"]);
 const messages = {
   en: {
+    linkAction: "Link action", textOnly: "Transcript only", textAndVideo: "Transcript and video", videoOnly: "Video only", downloadVideo: "Download video", videoReady: "Video ready", saveVideo: "Save video · MP4 ↓", videoFailed: "Video could not be saved. The source may lack a downloadable video stream.",
     modelSetup: "Speech models", modelIntro: "The speech engine is included in the desktop app. Download a model once; then transcribe local recordings offline. Subtitles and the demo need no model.",
     modelMissing: "Download once, use offline", modelReady: "Ready for offline transcription", modelDownloading: "Downloading", modelVerifying: "Verifying files", modelPaused: "Paused · resume available", modelError: "Download needs attention", modelDownload: "Download", modelResume: "Resume / retry", modelManage: "Manage models", modelAuto: "This model will download automatically when speech recognition is needed.", modelCaption: "Subtitles and demo work immediately.", modelBusy: "Preparing for a conversion. Cancel that job to stop.", engineMissing: "Speech engine unavailable. Reinstall the desktop app, or see the Python installation guide.", modelSize: "download", modelHint: "Tiny: quickest to try · Base: everyday use · Small and above: slower, more memory, often better accuracy.",
     brandTag: "MEDIA → MARKDOWN", newDocument: "New conversion", library: "YOUR LIBRARY", search: "Find a document…",
@@ -13,7 +14,7 @@ const messages = {
     eyebrow: "FROM MEDIA TO MEANING", heroFirst: "Less watching.", heroSecond: "More knowing.",
     description: "Turn the things you watch and listen to into words you can search, keep, and make your own.",
     pasteLink: "Paste a link", uploadFile: "Upload a file", urlLabel: "Media URLs, one per line",
-    urlPlaceholder: "Drop a video or audio link here…\nOne link per line for a batch.", andMore: "& more", batchReady: "BATCH READY",
+    urlPlaceholder: "Paste a video, audio or WeChat article link…\nOne link per line for a batch.", andMore: "& more", batchReady: "BATCH READY",
     dropFiles: "Drop your files here", browseFiles: "or click to browse your device", sourceLanguage: "SOURCE LANGUAGE",
     autoDetect: "Auto-detect", transcriptionModel: "WHISPER MODEL", addNotes: "Add AI study notes",
     notesHint: "Optional · requires local Ollama", optional: "OPTIONAL", convert: "Make it Markdown", submitting: "Adding to your library…",
@@ -37,20 +38,21 @@ const messages = {
     errorTitle: "This one needs another look.", errorDescription: "Check the error below, then retry when the source or runtime is ready.",
     cancelledTitle: "Conversion cancelled.", cancelledDescription: "You can retry this source whenever you are ready.",
     loadingTitle: "Opening your document…", loadingDescription: "Reading the saved Markdown from your local library.",
-    documentError: "Could not open this document.", segments: "segments", duration: "Duration", available: "Available", unavailable: "Not installed / unavailable",
+    documentError: "Could not open this document.", article: "Article · Markdown / JSON", segments: "segments", duration: "Duration", available: "Available", unavailable: "Not installed / unavailable",
     dataDirectory: "Data directory", checking: "Checking…", untitled: "Untitled source", pending: "Pending", retryDocument: "Try opening again",
     stageQueued: "Waiting in queue", stageStarting: "Preparing source", stageInspecting: "Inspecting source", stageDownloading: "Downloading media",
     stageSubtitles: "Reading subtitles", stageTranscribing: "Transcribing audio", stageNotes: "Generating local study notes", stageExporting: "Saving document",
     stageDone: "Document ready", stageCancelled: "Conversion cancelled", stageError: "Conversion failed", close: "Close", removeFile: "Remove file"
   },
   zh: {
+    linkAction: "处理方式", textOnly: "只转文字", textAndVideo: "转文字并下载视频", videoOnly: "仅下载视频", downloadVideo: "下载视频", videoReady: "视频已就绪", saveVideo: "保存视频 · MP4 ↓", videoFailed: "视频未能保存，来源可能没有可下载的视频流。",
     modelSetup: "语音模型", modelIntro: "桌面版已内置语音引擎。模型只需下载一次，之后本地录音可离线转录。字幕和演示不需要模型。",
     modelMissing: "下载一次，离线使用", modelReady: "已就绪 · 可离线转录", modelDownloading: "正在下载", modelVerifying: "正在校验文件", modelPaused: "已暂停 · 可继续下载", modelError: "下载需要处理", modelDownload: "下载模型", modelResume: "继续 / 重试", modelManage: "管理模型", modelAuto: "需要语音识别时，将自动下载所选模型。", modelCaption: "字幕和演示可以直接使用。", modelBusy: "转换任务正在准备模型，如需停止请取消该任务。", engineMissing: "语音引擎不可用，请重新安装桌面版，或查看 Python 版安装指南。", modelSize: "下载量", modelHint: "Tiny：快速体验 · Base：日常使用 · Small 及以上：通常更准确，但更慢、占用更多内存。",
     brandTag: "媒体 → MARKDOWN", newDocument: "新建转换", library: "我的文档库", search: "搜索文档…",
     localFirst: "你的文件，你的电脑。", localNote: "本地转录，开放格式。", settings: "设置与运行环境", workspace: "工作区", newConversion: "媒体转 Markdown",
     connecting: "正在连接", online: "本地服务已连接", offline: "本地服务未连接", eyebrow: "让信息，成为你的知识", heroFirst: "少一点观看。", heroSecond: "多一点洞见。",
     description: "把你看过、听过的内容，变成可以搜索、保存和重新思考的文字。", pasteLink: "粘贴链接", uploadFile: "上传文件",
-    urlLabel: "媒体链接，每行一个", urlPlaceholder: "在这里粘贴视频或音频链接…\n每行一个，支持批量转换。", andMore: "等更多来源", batchReady: "支持批量",
+    urlLabel: "媒体链接，每行一个", urlPlaceholder: "在这里粘贴视频、音频或公众号文章链接…\n每行一个，支持批量转换。", andMore: "等更多来源", batchReady: "支持批量",
     dropFiles: "将文件拖放到这里", browseFiles: "或点击选择电脑中的文件", sourceLanguage: "原始语言", autoDetect: "自动识别", transcriptionModel: "WHISPER 模型",
     addNotes: "生成 AI 学习笔记", notesHint: "可选 · 需要本地 Ollama", optional: "可选", convert: "转换为 Markdown", submitting: "正在添加到文档库…",
     submitNote: "方便阅读，随时搜索，自由保存。", justExploring: "先体验一下？", demoDescription: "看看原创示例转录的效果。", tryDemo: "体验演示",
@@ -67,7 +69,7 @@ const messages = {
     networkError: "无法连接本地服务，请确认 mdeverything 正在运行。", requestFailed: "请求未能完成。", added: "已添加到文档库。", fileAdded: "文件已选择，可以开始转换。", removed: "文档已删除。",
     waitingTitle: "好内容，值得等一会。", waitingDescription: "正在这台电脑上处理素材。等待时，你可以继续添加其他内容。", queuedDescription: "素材正在排队，将在工作进程空闲后开始处理。",
     errorTitle: "这次转换需要检查一下。", errorDescription: "查看下方错误，确认素材或运行环境就绪后重试。", cancelledTitle: "转换已取消。", cancelledDescription: "准备好后，可以随时重试这份素材。",
-    loadingTitle: "正在打开文档…", loadingDescription: "正在从本地文档库读取已保存的 Markdown。", documentError: "无法打开这份文档。", segments: "段字幕", duration: "时长",
+    loadingTitle: "正在打开文档…", loadingDescription: "正在从本地文档库读取已保存的 Markdown。", documentError: "无法打开这份文档。", article: "公众号文章 · Markdown / JSON", segments: "段字幕", duration: "时长",
     available: "可用", unavailable: "未安装或暂不可用", dataDirectory: "数据目录", checking: "检查中…", untitled: "未命名素材", pending: "等待中", retryDocument: "重新打开",
     stageQueued: "等待处理", stageStarting: "准备素材", stageInspecting: "检查素材", stageDownloading: "下载媒体", stageSubtitles: "读取字幕", stageTranscribing: "转录音频",
     stageNotes: "生成本地学习笔记", stageExporting: "保存文档", stageDone: "文档已就绪", stageCancelled: "转换已取消", stageError: "转换失败", close: "关闭", removeFile: "移除文件"
@@ -129,14 +131,20 @@ async function api(path, options = {}) {
 function statusText(job) { return t(job.status === "done" ? "completed" : job.status); }
 function stageText(job) {
   const chineseStages = {
-    "Waiting in queue": "等待处理", "Starting conversion": "开始转换", "Ready to read": "文档已就绪", "Failed": "转换失败", "Cancelled": "转换已取消", "Interrupted": "转换意外中断",
+    "Video ready": "视频已就绪", "Waiting in queue": "等待处理", "Starting conversion": "开始转换", "Ready to read": "文档已就绪", "Failed": "转换失败", "Cancelled": "转换已取消", "Interrupted": "转换意外中断",
     "Loading local speech model": "加载本地语音模型", "Verifying cached speech model": "校验已下载的语音模型", "Waiting for speech model download": "等待语音模型下载",
     "Loading local speech model (first use may download weights)": "加载本地语音模型（首次使用可能需要下载）",
+    "Decoding audio for local transcription": "正在本地解码音频", "Transcribing with Metal GPU": "正在使用本地 GPU 转录（Metal）", "Transcribing on CPU (Metal unavailable)": "Metal 不可用，正在使用本地 CPU 转录",
     "Transcribing on your device": "正在本地转录音频", "Reading source and looking for captions": "检查素材与可用字幕",
     "Using existing captions — no speech model needed": "使用已有字幕，无需语音模型", "Downloading audio for local transcription": "下载音频以进行本地转录",
+    "Reading Bilibili source with independent resolver": "使用 B 站专用解析器读取素材", "Using existing Bilibili captions": "使用 B 站已有字幕", "Verifying complete Bilibili audio": "校验音频完整性", "Bilibili resolver failed; trying yt-dlp fallback": "专用下载未成功，切换通用下载器",
+    "Reading WeChat article": "读取公众号文章", "Extracting WeChat article": "提取文章正文", "Saving WeChat article images": "保存文章图片",
+    "Trying alternate video downloader": "正在尝试备用视频下载器", "Downloading video": "正在下载视频",
     "Downloading audio": "下载音频", "Reading subtitle file": "读取字幕文件", "Writing notes with your local model": "通过本地模型生成笔记", "Exporting your document": "导出文档"
   };
   if (state.locale === "zh" && /^(Downloading|Verifying) speech model/.test(job.stage || "")) return job.stage.replace("Downloading speech model", "下载语音模型").replace("Verifying speech model", "校验语音模型");
+  if (state.locale === "zh" && (job.stage || "").startsWith("Downloading Bilibili video")) return job.stage.replace("Downloading Bilibili video", "下载 B 站视频").replace("source", "备用源");
+  if (state.locale === "zh" && (job.stage || "").startsWith("Downloading Bilibili audio")) return job.stage.replace("Downloading Bilibili audio", "下载 B 站音频").replace("source", "备用源");
   if (state.locale === "zh" && chineseStages[job.stage]) return chineseStages[job.stage];
   const key = { queued: "stageQueued", starting: "stageStarting", inspecting: "stageInspecting", downloading: "stageDownloading",
     subtitles: "stageSubtitles", transcribing: "stageTranscribing", notes: "stageNotes", exporting: "stageExporting", done: "stageDone", cancelled: "stageCancelled", error: "stageError" }[job.stage];
@@ -167,7 +175,7 @@ function setLocale(locale) {
   renderHealth(); renderModels(true); renderLibrary(); renderActiveJob(); renderFiles();
   if (state.document) renderDocument();
   else renderReaderState();
-  if (state.submitting) $("convert-button").firstElementChild.textContent = t("submitting");
+  updateLinkAction();
   savePreferences();
 }
 function renderHealth() {
@@ -175,7 +183,7 @@ function renderHealth() {
   status.className = `health-status ${state.connected ? "online" : "offline"}`;
   status.replaceChildren(element("i"), element("span", "", t(state.connected ? "online" : "offline")));
   $("version").textContent = state.health?.version ? `v${state.health.version.replace(/^v/, "")}` : "v—";
-  const rows = [["FFmpeg", state.health?.ffmpeg], ["Whisper engine", state.health?.whisper], ["Ollama", state.health?.ollama]];
+  const rows = [["FFmpeg", state.health?.ffmpeg], [state.health?.speech_backend === "whisper.cpp-metal" ? "Whisper · Metal" : "Whisper engine", state.health?.whisper], ["Ollama", state.health?.ollama]];
   $("runtime-details").replaceChildren(...rows.map(([label, value]) => {
     const row = element("div", "runtime-row");
     row.append(element("span", "", label), element("span", "", state.health ? t(value ? "available" : "unavailable") : t("offline")));
@@ -251,10 +259,18 @@ function renderActiveJob() {
     box.append(track, element("p", "", `${stageText(job)} · ${progress}%`));
   } else { box.append(element("p", "", job.error || stageText(job))); }
   const actions = element("div", "job-controls");
+  if (job.video_ready && !job.video_only) actions.append(saveVideoButton(job));
+  if (job.video_failed) box.append(element("p", "message-error", t("videoFailed")));
   if (!TERMINAL.has(job.status)) actions.append(actionButton(t("cancel"), () => mutateJob(job, "cancel")));
   if (TERMINAL.has(job.status)) actions.append(actionButton(t("retry"), () => mutateJob(job, "retry")));
   if (TERMINAL.has(job.status)) actions.append(actionButton(t("remove"), () => deleteJob(job), "danger"));
   box.append(actions);
+}
+function saveVideoButton(job) {
+  return actionButton(t("saveVideo"), () => {
+    const link = document.createElement("a"); link.href = `/api/jobs/${encodeURIComponent(job.id)}/video`;
+    link.download = ""; document.body.append(link); link.click(); link.remove();
+  });
 }
 function actionButton(label, action, className = "") {
   const button = element("button", className, label); button.type = "button";
@@ -274,6 +290,14 @@ function renderReaderState() {
     const empty = initialEmptyReader.cloneNode(true); translate(empty); $("reader-content").replaceChildren(empty); return;
   }
   const box = element("div", "reader-message");
+  if (job.video_only) {
+    $("reader-heading").textContent = t("videoOnly");
+    if (job.status === "done") {
+      box.append(element("strong", "", titleFor(job)), saveVideoButton(job));
+      $("reader-status").textContent = t("videoReady");
+      $("reader-content").replaceChildren(box); return;
+    }
+  }
   const titleKey = job.status === "error" ? "errorTitle" : job.status === "cancelled" ? "cancelledTitle" : job.status === "done" ? "loadingTitle" : "waitingTitle";
   const descriptionKey = job.status === "error" ? "errorDescription" : job.status === "cancelled" ? "cancelledDescription" : job.status === "done" ? "loadingDescription" : job.status === "queued" ? "queuedDescription" : "waitingDescription";
   box.append(element("span", "message-symbol", job.status === "error" ? "!" : "✳"), element("strong", "", t(titleKey)), element("p", "", t(descriptionKey)));
@@ -288,7 +312,7 @@ async function selectJob(id) {
   const job = currentJob();
   if (state.document && state.documentId === id) { renderDocument(); return; }
   renderReaderState();
-  if (job?.status === "done") await loadDocument(id);
+  if (job?.status === "done" && !job.video_only) await loadDocument(id);
 }
 async function loadDocument(id) {
   const request = ++state.readerRequest;
@@ -314,12 +338,18 @@ function decodeText(value) {
 }
 function appendInline(parent, value, depth = 0) {
   if (depth > 8) { parent.append(document.createTextNode(decodeText(value))); return; }
-  const pattern = /(\\[\\`*_{}\[\]()#+\-.!>|~]|`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^\s)]+\))/g;
+  const pattern = /(!\[[^\]\n]*\]\(data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+\)|\\[\\`*_{}\[\]()#+\-.!>|~]|`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\([^\s)]+\))/g;
   let start = 0;
   for (const match of value.matchAll(pattern)) {
     parent.append(document.createTextNode(decodeText(value.slice(start, match.index))));
     const token = match[0];
-    if (token.startsWith("\\")) parent.append(document.createTextNode(token.slice(1)));
+    if (token.startsWith("![")) {
+      const split = token.indexOf("](");
+      const img = element("img"); img.alt = decodeText(token.slice(2, split)).replace(/\\([\\`*_{}\[\]()#+\-.!>|~])/g, "$1");
+      img.src = token.slice(split + 2, -1); img.loading = "lazy"; img.decoding = "async";
+      parent.append(img);
+    }
+    else if (token.startsWith("\\")) parent.append(document.createTextNode(token.slice(1)));
     else if (token.startsWith("`")) parent.append(element("code", "", token.slice(1, -1)));
     else if (token.startsWith("**")) {
       const strong = element("strong"); appendInline(strong, token.slice(2, -2), depth + 1); parent.append(strong);
@@ -330,7 +360,7 @@ function appendInline(parent, value, depth = 0) {
       try {
         const url = new URL(decodeText(target));
         if (!["http:", "https:"].includes(url.protocol)) throw new Error("Unsupported link protocol");
-        const link = element("a", "", decodeText(label)); link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer"; parent.append(link);
+        const link = element("a", "", decodeText(label).replace(/\\([\\`*_{}\[\]()#+\-.!>|~])/g, "$1")); link.href = url.href; link.target = "_blank"; link.rel = "noopener noreferrer"; parent.append(link);
       } catch (_) { parent.append(document.createTextNode(decodeText(token))); }
     }
     start = match.index + token.length;
@@ -375,7 +405,11 @@ function renderDocument() {
   $("read-view").classList.toggle("active", !state.raw); $("raw-view").classList.toggle("active", state.raw);
   $("read-view").setAttribute("aria-pressed", String(!state.raw)); $("raw-view").setAttribute("aria-pressed", String(state.raw));
   $("reader-heading").textContent = t("document");
-  $("reader-status").textContent = `${doc?.segments?.length || 0} ${t("segments")} · ${formatDuration(doc?.duration)}`;
+  const isArticle = doc?.body_markdown != null;
+  const srtOption = $("export-format").querySelector('option[value="srt"]');
+  srtOption.disabled = isArticle; srtOption.hidden = isArticle;
+  if (isArticle && $("export-format").value === "srt") $("export-format").value = "md";
+  $("reader-status").textContent = isArticle ? t("article") : `${doc?.segments?.length || 0} ${t("segments")} · ${formatDuration(doc?.duration)}`;
 }
 async function refreshJobs() {
   if (state.fetchingJobs) return;
@@ -392,7 +426,7 @@ async function refreshJobs() {
     const job = currentJob();
     if (state.selected && !job) { state.selected = null; state.document = null; state.documentId = null; state.readerRequest++; renderReaderState(); }
     else if (job && previous?.status !== job.status) {
-      if (job.status === "done") await loadDocument(job.id);
+      if (job.status === "done" && !job.video_only) await loadDocument(job.id);
       else if (!state.document) renderReaderState();
     }
   } catch (_) { /* Health indicator reports an unavailable runtime without repetitive toasts. */ }
@@ -420,8 +454,18 @@ async function deleteJob(job) {
   }
   renderLibrary(); renderActiveJob(); toast(t("removed"));
 }
+function updateLinkAction() {
+  const onlyVideo = state.mode === "url" && $("video-mode").value === "video";
+  $("video-option").hidden = state.mode !== "url";
+  $("speech-options").hidden = onlyVideo;
+  $("model-setup-status").parentElement.hidden = onlyVideo;
+  $("notes").closest("label").hidden = onlyVideo;
+  $("convert-button").firstElementChild.textContent = t(state.submitting ? "submitting" : onlyVideo ? "downloadVideo" : "convert");
+}
+$("video-mode").addEventListener("change", updateLinkAction);
 function setMode(mode) {
   state.mode = mode;
+  updateLinkAction();
   ["url", "file"].forEach((name) => {
     const active = mode === name;
     $(`${name}-tab`).classList.toggle("active", active); $(`${name}-tab`).setAttribute("aria-selected", String(active));
@@ -454,7 +498,7 @@ async function submitConversion(event) {
   savePreferences();
   try {
     if (state.mode === "url") {
-      const result = await api("/api/jobs", { method: "POST", body: JSON.stringify({ urls, ...options }) });
+      const result = await api("/api/jobs", { method: "POST", body: JSON.stringify({ urls, ...options, keep_video: $("video-mode").value !== "text", video_only: $("video-mode").value === "video" }) });
       mergeJobs(result.jobs || []); if (result.jobs?.length) await selectJob(result.jobs[0].id);
       $("urls").value = "";
     } else {
@@ -470,7 +514,7 @@ async function submitConversion(event) {
     }
     toast(t("added"));
   } catch (error) { toast(error.message, true); }
-  finally { state.submitting = false; $("convert-button").disabled = false; $("convert-button").firstElementChild.textContent = t("convert"); }
+  finally { state.submitting = false; $("convert-button").disabled = false; updateLinkAction(); }
 }
 
 $("conversion-form").addEventListener("submit", submitConversion);

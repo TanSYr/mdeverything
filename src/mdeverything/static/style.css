@@ -1981,3 +1981,5 @@ dialog .convert-button {
 #settings-dialog .modal-heading { position: sticky; top: -28px; z-index: 2; background: var(--paper); margin: -28px -28px 0; padding: 22px 28px 12px; border-bottom: 1px solid var(--line); }
 #model-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
 @media(max-width: 450px) { #model-list { grid-template-columns: 1fr; } }
+
+.document-body img { display: block; max-width: 100%; height: auto; margin: 1.4rem auto; border-radius: 4px; }

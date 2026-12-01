@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .models import Document, Segment
+from .runtime import metal_cli, speech_available
 from .subtitles import parse_subtitles
 
 MEDIA_EXTENSIONS = {
@@ -78,6 +79,10 @@ def choose_caption(info: dict, language: str):
 
 
 def _transcribe(path: Path, language: str, model: str, progress):
+    if executable := metal_cli():
+        from .metal import transcribe
+
+        return transcribe(path, language, model, progress, executable)
     try:
         from faster_whisper import WhisperModel
     except ImportError as exc:
@@ -113,7 +118,9 @@ class _QuietLogger:
         pass
 
 
-def _remote(url: str, language: str, model: str, directory: Path, progress, cookies: str | None):
+def _remote_ytdlp(
+    url: str, language: str, model: str, directory: Path, progress, cookies: str | None, saved_video=None
+):
     from yt_dlp import YoutubeDL
 
     progress("Reading source and looking for captions", 5)
@@ -170,9 +177,9 @@ def _remote(url: str, language: str, model: str, directory: Path, progress, cook
             )
         except Exception:
             warnings.append("Captions could not be read; this document uses local speech recognition.")
-    import importlib.util
-
-    if importlib.util.find_spec("faster_whisper") is None:
+    if saved_video is not None:
+        return _from_saved_video(saved_video, info, url, language, model, progress, warnings)
+    if not speech_available():
         raise RuntimeError(
             'No usable captions found. Install local transcription: pip install -e ".[transcribe]" from the repository.'
         )
@@ -195,6 +202,60 @@ def _remote(url: str, language: str, model: str, directory: Path, progress, cook
     return doc
 
 
+def _remote(
+    url: str, language: str, model: str, directory: Path, progress, cookies: str | None, saved_video=None
+):
+    from yt_dlp.utils import DownloadError as YtdlpError
+
+    from . import bilibili, douyin, wechat
+
+    if wechat.supports(url):
+        return wechat.resolve(url, progress)
+
+    if not bilibili.supports(url):
+        try:
+            return _remote_ytdlp(url, language, model, directory, progress, cookies, saved_video)
+        except YtdlpError as exc:
+            if not douyin.should_retry(url, exc):
+                raise
+        path = saved_video or directory / "player.mp4"
+        title = "抖音视频" if saved_video else douyin.download(url, path, progress)
+        return _from_saved_video(path, {"title": title}, url, language, model, progress, [])
+    try:
+        result = bilibili.resolve(url, language, directory, progress, cookies, saved_video)
+    except bilibili.DownloadError as independent_error:
+        progress("Bilibili resolver failed; trying yt-dlp fallback", 5)
+        try:
+            return _remote_ytdlp(url, language, model, directory, progress, cookies, saved_video)
+        except YtdlpError as exc:
+            raise RuntimeError(
+                f"Bilibili independent download: {independent_error} "
+                "yt-dlp fallback also failed. The platform may require login or reject this network. "
+                "Retry later, use an authorized cookies file with the CLI, or upload a local recording."
+            ) from exc
+    if result.segments:
+        return _document(result.info, url, result.language, result.method, result.segments)
+    if saved_video is not None:
+        return _from_saved_video(saved_video, result.info, url, language, model, progress, [])
+    segments, detected = _transcribe(result.path, language, model, progress)
+    return _document(result.info, url, detected, "whisper", segments)
+
+
+def _from_saved_video(path, info, url, language, model, progress, warnings):
+    from .embedded import read_captions
+
+    captions = read_captions(path, language)
+    if captions:
+        segments, detected = captions
+        method = "captions"
+    else:
+        segments, detected = _transcribe(path, language, model, progress)
+        method = "whisper"
+    doc = _document(info, url, detected, method, segments)
+    doc.warnings.extend(warnings)
+    return doc
+
+
 def _document(info, url, language, method, segments):
     chapters = [
         {"start": float(c.get("start_time", 0)), "title": str(c.get("title") or "Chapter")}
@@ -204,7 +265,15 @@ def _document(info, url, language, method, segments):
 
 
 def convert(
-    source: str, *, language="auto", model="base", notes=False, progress=None, cookies=None, title=None
+    source: str,
+    *,
+    language="auto",
+    model="base",
+    notes=False,
+    progress=None,
+    cookies=None,
+    title=None,
+    saved_video=None,
 ) -> Document:
     if model not in MODELS:
         raise ValueError("Unsupported speech model.")
@@ -214,7 +283,7 @@ def convert(
     if source.startswith(("http://", "https://")):
         url = validate_url(source)
         with tempfile.TemporaryDirectory(prefix="mde-") as temp:
-            doc = _remote(url, language, model, Path(temp), progress, cookies)
+            doc = _remote(url, language, model, Path(temp), progress, cookies, saved_video)
     else:
         path = Path(source).expanduser()
         if not path.is_file():
@@ -232,8 +301,17 @@ def convert(
                 segments,
             )
         elif path.suffix.lower() in MEDIA_EXTENSIONS:
-            segments, detected = _transcribe(path, language, model, progress)
-            doc = Document(title or path.stem, path.name, detected, "whisper", segments)
+            from .embedded import read_captions
+
+            captions = read_captions(path, language)
+            if captions:
+                progress("Using existing captions — no speech model needed", 25)
+                segments, detected = captions
+                method = "captions"
+            else:
+                segments, detected = _transcribe(path, language, model, progress)
+                method = "whisper"
+            doc = Document(title or path.stem, path.name, detected, method, segments)
         else:
             raise ValueError("Unsupported file. Choose video, audio, .srt or .vtt.")
     if title:
@@ -246,7 +324,7 @@ def convert(
             doc.notes = generate_notes(doc)
         except Exception as exc:
             doc.warnings.append(
-                f"AI notes unavailable ({type(exc).__name__}). Full transcript preserved. Check Ollama and MDE_OLLAMA_MODEL."
+                f"AI notes unavailable ({type(exc).__name__}). Full source preserved. Check Ollama and MDE_OLLAMA_MODEL."
             )
     progress("Exporting your document", 98)
     return doc

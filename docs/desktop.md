@@ -1,6 +1,6 @@
 # Desktop builds
 
-The application is an Electron window around the same local conversion API used by the source edition. A PyInstaller one-directory bundle contains Python, the application, yt-dlp and faster-whisper's native dependencies. Separate bundled executables provide FFmpeg/ffprobe and Node. End users install only the desktop package; model weights download through the app when needed.
+The application is an Electron window around the same local conversion API used by the source edition. A PyInstaller one-directory bundle contains Python, the application, yt-dlp and faster-whisper's native dependencies. Bundled executables provide FFmpeg/ffprobe and Node. Apple Silicon builds also package whisper.cpp with Metal kernels embedded in the executable. Building that helper requires CMake and the macOS command-line developer tools. End users install only the desktop package; model weights download through the app when needed.
 
 ## Build from source
 

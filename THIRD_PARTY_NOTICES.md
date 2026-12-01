@@ -4,6 +4,9 @@ This repository's source code and original demo text are licensed under MIT. Dep
 
 - yt-dlp: https://github.com/yt-dlp/yt-dlp — see its LICENSE and bundled-component notices.
 - faster-whisper / CTranslate2: https://github.com/SYSTRAN/faster-whisper and https://github.com/OpenNMT/CTranslate2 — see upstream licenses.
+- The Apple Silicon build includes whisper.cpp (MIT, https://github.com/ggml-org/whisper.cpp), statically built with embedded Metal kernels. The model manager fetches OpenAI Whisper GGML weights and Silero VAD from their pinned Hugging Face revisions listed in `src/mdeverything/data/metal-models.json`.
+- Beautiful Soup: https://www.crummy.com/software/BeautifulSoup/ — MIT.
+- markdownify: https://github.com/matthewwithanm/python-markdownify — MIT.
 - FastAPI: https://github.com/fastapi/fastapi — MIT.
 - FFmpeg: https://ffmpeg.org/legal.html — licensing depends on build configuration. The Docker image installs the distribution package; desktop packages include separately built FFmpeg/ffprobe executables with their upstream LGPL/build/source notices under `runtime/licenses`. Exact version, hashes and upstream source links are in `desktop/runtime-manifest.json` and the runtime preparation script (built with GPL and nonfree options disabled). The MIT license for our source does not relicense bundled dependencies.
 - Ollama and selected models: https://github.com/ollama/ollama — model licenses vary; models are downloaded separately by the user.
@@ -21,3 +24,6 @@ Desktop packages additionally include Electron (MIT and bundled Chromium/third-p
 The command-line FFmpeg/ffprobe runtime is built from unmodified official FFmpeg 7.1.1 sources with GPL, nonfree and version3 options disabled. Its source archive, LGPL2.1 license and build recipe are included.
 
 PyAV wheels separately vendor FFmpeg and codec libraries for Python audio decoding. These are not the same build as `runtime/bin/ffmpeg`; they carry their own LGPL/GPL and other component licenses. The PyAV vendor build can include x264/x265, and its FFmpeg runtime license string does not replace those component licenses. Desktop packaging includes the matching vendor build recipes/patches, pinned source archives and license texts. Consult the installed third-party materials for exact versions. This project's MIT source license does not remove the obligations of bundled GPL/LGPL components. The complete project source and build scripts are also provided in the matching release source archive.
+
+
+Desktop 0.2.7 includes the Playwright Python driver (Apache-2.0) and its revision-matched Chromium Headless Shell for public Douyin playback. Browser and helper license files are included alongside the binaries in runtime/browsers. The player opens an ephemeral guest session.

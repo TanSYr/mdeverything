@@ -12,7 +12,13 @@ from pathlib import Path
 import httpx
 from filelock import FileLock, Timeout
 
-CATALOG = json.loads((Path(__file__).parent / "data" / "speech-models.json").read_text())
+from .runtime import metal_cli
+
+CATALOG = json.loads(
+    (
+        Path(__file__).parent / "data" / ("metal-models.json" if metal_cli() else "speech-models.json")
+    ).read_text()
+)
 
 
 def model_root():
@@ -198,7 +204,7 @@ def ensure_model(name, progress=None, *, client=None):
                         url = (
                             f"https://huggingface.co/{meta['repo']}/resolve/{meta['revision']}/{item['name']}"
                         )
-                        _fetch(connection, url, target, item, report)
+                        _fetch(connection, item.get("url", url), target, item, report)
                     completed += item["size"]
                     report(0, force=True)
             _write(

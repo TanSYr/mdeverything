@@ -49,7 +49,7 @@ Current yt-dlp uses an external JavaScript runtime for YouTube challenges. Insta
 
 ## Speech models
 
-Choose tiny for a fast smoke test, base for a small default, small/medium for better accuracy at greater CPU/memory cost. large-v3 is available but can be slow on a CPU. This release uses CPU/int8, including on Apple Silicon; it does not implement Metal acceleration.
+Choose tiny for a fast smoke test, base for a small default, small/medium for better accuracy at greater CPU/memory cost. large-v3 is available but can be slow on a CPU. The 0.2.3 Apple Silicon desktop build uses whisper.cpp with Metal by default. Model setup fetches verified GGML weights and Silero VAD once, separately from earlier CPU model downloads. The local job stage reports the active backend. Intel and Windows use faster-whisper CPU/int8.
 
 Models use an application-managed, revision-pinned cache: source edition `~/.mdeverything/models`, desktop edition its application-data `models` subfolder. `MDE_MODEL_DIR` overrides the location for developer runs. Existing Hugging Face caches from v0.1 are not automatically migrated. Model setup uses resumable downloads and verifies each file; interrupted jobs leave partial downloads ready for retry. Once ready, loading a model makes no model-host requests. Cancel terminates the relevant download/job worker.
 
@@ -77,7 +77,7 @@ Cookies are sensitive credentials. Keep them outside the repository, never post 
 
 The web app stores SQLite job history, requests, uploaded inputs and exported documents in `~/.mdeverything`. Change with `mde serve --data-dir /your/path` or `MDE_DATA_DIR`. Completed remote downloads are temporary; user uploads remain available for retry. Delete a terminal job from the library to remove its saved data. CLI writes to `./mde-output` by default; `-o` changes this.
 
-Web uploads are limited to 512 MiB (subtitle parsing to 20 MiB). For larger media, use the CLI. URL batches are limited to 20 per request with 100 pending jobs total. One conversion runs at a time to keep CPU and memory predictable. Playlists are not expanded.
+Web and desktop uploads accept audio/video up to 2 GiB per file and subtitles up to 20 MiB. For larger media, use the CLI. URL batches are limited to 20 per request with 100 pending jobs total. One conversion runs at a time to keep CPU and memory predictable. Playlists are not expanded.
 
 ## Ollama notes
 
@@ -95,3 +95,19 @@ Docker's localhost refers to the container. To use host Ollama on Docker Desktop
 - Not every yt-dlp site has been tested with this release.
 - DRM, ongoing live streams, speaker labels, OCR and PDF/web inputs are not implemented.
 - Use the app locally with trusted inputs. It is not a public SaaS server.
+
+## Bilibili download fallback (0.2.1 local candidate)
+
+Standard `https://www.bilibili.com/video/BV.../` links now use an independent captions/audio resolver, with primary/backup CDN candidates and verified range downloads. HTTPX can fall back to the system curl HTTP/1.1 client. yt-dlp remains the generic fallback and still handles other platforms. HTTP 403/412/567 can still mean the platform refuses the current request/network; no tool guarantees every restricted link. The CLI can use an explicitly supplied `--cookies` file. The desktop app does not import browser login state.
+
+This change is available in local source and rebuilt local installers; the v0.2.0 download link above does not contain it until a newer release is published.
+
+
+## WeChat articles (0.2.2 local build)
+
+Paste a public `https://mp.weixin.qq.com/s/...` article into the same link box. Articles need no Whisper model; the app extracts body and metadata and embeds supported images in the Markdown file. Export Markdown or JSON. Unavailable images are reported; original source links remain attached. Embedded audio/video is not transcribed by the article adapter. If WeChat requires verification or denies access, open the original page to check availability and retry; the app does not read browser credentials. This feature is in source/local 0.2.2 builds, not the older public download links.
+
+
+## Douyin public player (0.2.7 local build)
+
+Paste a single public video or its v.douyin.com share link. When yt-dlp reports fresh cookies, HTTP 403 or an unsupported Douyin URL, the worker tries the official embed in a clean guest browser. The desktop installer bundles its browser. Python installations can enable this route with `pip install -e ".[douyin]"` and `python -m playwright install --only-shell chromium`. The same fallback serves video-only and transcription jobs. A combined job reuses its saved MP4. Private works, login/verification screens and players that expose only segmented or protected streams may remain unavailable.

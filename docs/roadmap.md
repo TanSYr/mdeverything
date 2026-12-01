@@ -38,7 +38,7 @@ A useful release beats a broad promise. Dates are intentionally not committed be
 
 ## Later: everything
 
-PDF, web articles and other formats should use independent input adapters feeding the same portable document contract. These are not current capabilities.
+WeChat public articles now use an independent adapter feeding the shared document contract, with embedded images and Markdown/JSON export. General web articles, PDF and other formats remain future work.
 
 ## What we optimize for
 

@@ -1,6 +1,6 @@
 {
   "name": "mdeverything-desktop",
-  "version": "0.2.0",
+  "version": "0.2.7",
   "description": "Turn videos into documents you own.",
   "author": "TanSYr",
   "license": "MIT",
@@ -41,7 +41,8 @@
         "from": "runtime",
         "to": "runtime",
         "filter": [
-          "**/*"
+          "**/*",
+          "!browsers/.links/**"
         ]
       },
       {

@@ -57,6 +57,7 @@ function startEngine() {
   const runtime = path.join(base, 'runtime', 'bin');
   const env = { ...process.env, MDE_DESKTOP_TOKEN: token, MDE_DATA_DIR: path.join(app.getPath('userData'), 'workspace'),
     MDE_MODEL_DIR: path.join(app.getPath('userData'), 'models'),
+    PLAYWRIGHT_BROWSERS_PATH: path.join(base, 'runtime', 'browsers'),
     PATH: runtime + path.delimiter + (process.env.PATH || ''), PYTHONIOENCODING: 'utf-8' };
   // Do not pass Electron/Node debug injection flags to the bundled external runtime.
   delete env.NODE_OPTIONS;
@@ -115,7 +116,7 @@ else {
       callback({ cancel: !localFile && !isLocalURL(details.url, origin) });
     });
     workspace.on('will-download', (_event, item) => {
-      item.setSaveDialogOptions({ title: 'Save your document',
+      item.setSaveDialogOptions({ title: item.getFilename().endsWith('.mp4') ? 'Save video' : 'Save your document',
         defaultPath: path.join(app.getPath('downloads'), path.basename(item.getFilename())) });
     });
     window = new BrowserWindow({ width: 1360, height: 900, minWidth: 680, minHeight: 520,

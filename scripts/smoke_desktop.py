@@ -139,7 +139,7 @@ def smoke(command, runtime):
                 )
             markdown = request(f"/api/jobs/{job['id']}/download?format=md")
             assert b"Transcript" in markdown and b"timestamp" in markdown, markdown[:200]
-            assert not list((root / "models").glob("**/model.bin")), "Demo downloaded a speech model"
+            assert not list((root / "models").rglob("*.bin")), "Demo downloaded a speech model"
             process.stdin.close()
             assert process.wait(timeout=20) == 0, "Engine did not exit gracefully on stdin EOF"
             print(
@@ -187,6 +187,11 @@ def speech_smoke(command, runtime, audio, models):
         assert result.returncode == 0, result.stdout + result.stderr
         document = json.loads((folder / "document.json").read_text())
         assert document["method"] == "whisper" and document["segments"], document
+        if (runtime / "bin/mde-whisper-cli").exists():
+            # Hosted macOS runners may lack a GPU. A CPU-only faster-whisper
+            # job would miss both messages and fail this packaging regression.
+            stages = ("Transcribing with Metal GPU", "Transcribing on CPU (Metal unavailable)")
+            assert any(stage in result.stdout for stage in stages), result.stdout
         if os.environ.get("MDE_SMOKE_EXPECT"):
             assert (
                 os.environ["MDE_SMOKE_EXPECT"].lower()

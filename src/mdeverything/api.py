@@ -1,6 +1,5 @@
 """Local workspace API. No remote authentication or arbitrary path inputs."""
 
-import importlib.util
 import json
 import os
 import re
@@ -21,9 +20,11 @@ from . import __version__
 from .jobs import JobManager
 from .model_downloads import ModelDownloads
 from .pipeline import MEDIA_EXTENSIONS, SUBTITLE_EXTENSIONS, validate_url
+from .runtime import metal_cli, speech_available
 
 PACKAGE = Path(__file__).parent
-MAX_UPLOAD = 512 * 1024**2
+MAX_UPLOAD = 2 * 1024**3
+MAX_SUBTITLE = 20 * 1024**2
 
 
 class Options(BaseModel):
@@ -44,6 +45,8 @@ class Preferences(Options):
 
 
 class Batch(Options):
+    keep_video: bool = False
+    video_only: bool = False
     urls: list[str] = Field(min_length=1, max_length=20)
 
     @field_validator("urls")
@@ -90,11 +93,19 @@ def create_app(data_dir: Path | None = None):
         length = request.headers.get("content-length")
         if length:
             try:
-                too_large = int(length) > MAX_UPLOAD + 1024 * 1024
+                limit = MAX_UPLOAD if request.url.path == "/api/upload" else 512 * 1024**2
+                too_large = int(length) > limit + 1024 * 1024
             except ValueError:
                 return JSONResponse({"detail": "Invalid Content-Length."}, status_code=400)
             if too_large:
-                return JSONResponse({"detail": "Upload limit is 512 MiB."}, status_code=413)
+                return JSONResponse(
+                    {
+                        "detail": "Audio/video upload limit is 2 GiB."
+                        if request.url.path == "/api/upload"
+                        else "Request body too large."
+                    },
+                    status_code=413,
+                )
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -117,7 +128,8 @@ def create_app(data_dir: Path | None = None):
             "version": __version__,
             "desktop": bool(desktop_token),
             "ffmpeg": shutil.which("ffmpeg") is not None,
-            "whisper": importlib.util.find_spec("faster_whisper") is not None,
+            "whisper": speech_available(),
+            "speech_backend": "whisper.cpp-metal" if metal_cli() else "faster-whisper-cpu",
             "data_dir": str(manager.directory),
             "ollama": shutil.which("ollama") is not None or bool(os.environ.get("MDE_OLLAMA_URL")),
         }
@@ -147,7 +159,7 @@ def create_app(data_dir: Path | None = None):
 
     @app.post("/api/models/{name}/download")
     def download_model(name: str):
-        if importlib.util.find_spec("faster_whisper") is None:
+        if not speech_available():
             raise HTTPException(
                 409,
                 "Speech engine is unavailable. Reinstall the desktop app or install the transcribe extra for the Python edition.",
@@ -170,13 +182,20 @@ def create_app(data_dir: Path | None = None):
                 raise HTTPException(429, "Queue limit is 100 jobs.")
             return {
                 "jobs": [
-                    manager.create(url, language=body.language, model=body.model, notes=body.notes)
+                    manager.create(
+                        url,
+                        language=body.language,
+                        model=body.model,
+                        notes=body.notes,
+                        keep_video=body.keep_video,
+                        video_only=body.video_only,
+                    )
                     for url in body.urls
                 ]
             }
 
     @app.post("/api/upload")
-    async def upload(
+    def upload(
         file: UploadFile = File(...),
         language: str = Form("auto"),
         model: str = Form("base"),
@@ -192,21 +211,24 @@ def create_app(data_dir: Path | None = None):
         suffix = Path(name).suffix.lower()
         if suffix not in MEDIA_EXTENSIONS | SUBTITLE_EXTENSIONS:
             raise HTTPException(415, "Choose a supported video, audio, .srt or .vtt file.")
+        limit = MAX_SUBTITLE if suffix in SUBTITLE_EXTENSIONS else MAX_UPLOAD
+        detail = (
+            "Subtitle upload limit is 20 MiB."
+            if suffix in SUBTITLE_EXTENSIONS
+            else "Audio/video upload limit is 2 GiB."
+        )
+        # Starlette counts the received multipart bytes while spooling the file.
+        if file.size is None or file.size > limit:
+            raise HTTPException(413, detail)
+        if file.size == 0:
+            raise HTTPException(422, "The uploaded file is empty.")
         with tempfile.TemporaryDirectory(prefix="upload-", dir=manager.directory) as temp:
             path = Path(temp) / ("upload" + suffix)
-            total = 0
-            try:
-                with path.open("wb") as target:
-                    while chunk := await file.read(1024 * 1024):
-                        total += len(chunk)
-                        if total > MAX_UPLOAD:
-                            raise HTTPException(413, "Upload limit is 512 MiB. Use the CLI for larger files.")
-                        target.write(chunk)
-                if total == 0:
-                    raise HTTPException(422, "The uploaded file is empty.")
-                return manager.create(name, upload=path, title=Path(name).stem, **options.model_dump())
-            finally:
-                await file.close()
+            with path.open("wb") as target:
+                shutil.copyfileobj(file.file, target, length=1024**2)
+            return manager.create(
+                name, upload=path, move_upload=True, title=Path(name).stem, **options.model_dump()
+            )
 
     @app.post("/api/demo")
     def demo():
@@ -235,7 +257,10 @@ def create_app(data_dir: Path | None = None):
         return {"ok": True}
 
     def done_path(job_id):
-        if manager.get(job_id)["status"] != "done":
+        job = manager.get(job_id)
+        if job.get("video_only"):
+            raise HTTPException(404, "Video-only job. Use the video download.")
+        if job["status"] != "done":
             raise HTTPException(409, "This document is not ready yet.")
         return manager.path(job_id)
 
@@ -247,9 +272,20 @@ def create_app(data_dir: Path | None = None):
             "document": json.loads((folder / "document.json").read_text(encoding="utf-8")),
         }
 
+    @app.get("/api/jobs/{job_id}/video")
+    def video(job_id: str):
+        job = manager.get(job_id)
+        path = manager.path(job_id) / "video.mp4"
+        if not job.get("keep_video") or not path.is_file():
+            raise HTTPException(404, "No saved video for this job.")
+        title = re.sub(r"[^\w\- .]", "", job["title"])[:100].strip(" .") or "video"
+        return FileResponse(path, media_type="video/mp4", filename=f"{title}.mp4")
+
     @app.get("/api/jobs/{job_id}/download")
     def download(job_id: str, format: Literal["md", "srt", "json"] = "md"):
         folder = done_path(job_id)
+        if not (folder / f"document.{format}").is_file():
+            raise HTTPException(422, "This source has no audio timestamps. Choose Markdown or JSON.")
         title = re.sub(r"[^\w\- .]", "", manager.get(job_id)["title"])[:100].strip() or "document"
         media = {"md": "text/markdown", "srt": "application/x-subrip", "json": "application/json"}[format]
         return FileResponse(folder / f"document.{format}", media_type=media, filename=f"{title}.{format}")
