@@ -4,7 +4,7 @@
 
 Paste a video link, drop a recording, or open a subtitle file. mdeverything looks for captions first and uses local Whisper when it needs to listen. Each timed conversion produces a readable transcript, an SRT subtitle file and structured JSON.
 
-**English** · [简体中文](README.zh-CN.md) · [Play the interactive demo](https://tansyr.github.io/mdeverything/) · [Run locally](#try-it) · [Example gallery](examples/README.md) · [Releases](https://github.com/TanSYr/mdeverything/releases)
+**English** · [简体中文](README.zh-CN.md) · [Play the interactive demo](https://tansyr.github.io/mdeverything/?lang=en) · [Run locally](#try-it) · [Example gallery](examples/README.md) · [Releases](https://github.com/TanSYr/mdeverything/releases)
 
 ![The local workspace converting the included subtitles and opening the resulting Markdown](docs/demo.gif)
 

@@ -9,6 +9,8 @@ fi
 cd "$source_dir"
 platform_flags=()
 if [[ "$(uname -s)" == Darwin ]]; then
+  # Match the minimum macOS version declared by the desktop app.
+  export MACOSX_DEPLOYMENT_TARGET=14.0
   platform_flags+=(--enable-securetransport)
 else
   platform_flags+=(--enable-schannel --extra-ldflags=-static)

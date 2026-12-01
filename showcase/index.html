@@ -14,45 +14,46 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="./"
-        >mdeverything<span aria-hidden="true">↘</span></a
-      ><a href="https://github.com/TanSYr/mdeverything">GitHub ↗</a>
+      <a class="brand" id="home" href="./">mdeverything<span aria-hidden="true">↘</span></a>
+      <div class="header-actions">
+        <div class="languages" role="group" data-label="languageMenu" aria-label="Interface language">
+          <button type="button" lang="en" data-language="en" aria-pressed="true">English</button>
+          <button type="button" lang="zh-CN" data-language="zh" aria-pressed="false">简体中文</button>
+        </div>
+        <a href="https://github.com/TanSYr/mdeverything">GitHub ↗</a>
+      </div>
     </header>
     <main>
-      <h1>Media to <em>Markdown.</em></h1>
-      <p class="intro">
-        Explore three real exports. Select a timestamp to play the corresponding
-        video or audio.
-      </p>
-      <nav aria-label="Examples" id="cases">
-        <button data-id="latency" aria-pressed="true">Captioned video</button
-        ><button data-id="voice-note" aria-pressed="false">Voice note</button
-        ><button data-id="field-interview" aria-pressed="false">
-          Rolling subtitles
-        </button>
+      <h1><span data-copy="headline">Media to</span> <em>Markdown.</em></h1>
+      <p class="intro" data-copy="intro">Explore three real exports. Select a timestamp to play the video or audio, or compare the subtitle file with its transcript.</p>
+      <nav aria-label="Examples" data-label="examples" id="cases">
+        <button data-id="latency" data-copy="videoTab" aria-pressed="true">Captioned video</button>
+        <button data-id="voice-note" data-copy="audioTab" aria-pressed="false">Voice note</button>
+        <button data-id="field-interview" data-copy="textTab" aria-pressed="false">Rolling subtitles</button>
       </nav>
       <div class="spread">
         <section class="source">
-          <div class="sectionhead">Source</div>
+          <div class="sectionhead" data-copy="source">Source</div>
           <h2 id="title">One slow request</h2>
           <p id="method">Embedded captions · Chinese</p>
           <div id="material"></div>
           <div id="source-links"></div>
         </section>
         <section class="output">
-          <div class="sectionhead">Export</div>
+          <div class="sectionhead" data-copy="output">Export</div>
           <div class="switch">
-            <button id="read" aria-pressed="true">Transcript</button
+            <button id="read" aria-pressed="true" data-copy="transcript">Transcript</button
             ><button id="raw" aria-pressed="false">Markdown</button>
           </div>
           <div id="preview" aria-live="polite">Loading example…</div>
+          <p id="hint"></p>
           <div class="downloads" id="downloads"></div>
         </section>
       </div>
     </main>
     <footer>
       <span>mdeverything · MIT</span
-      ><a href="https://github.com/TanSYr/mdeverything/tree/main/examples"
+      ><a id="guide" href="https://github.com/TanSYr/mdeverything/blob/main/examples/README.md" data-copy="guide"
         >Reproduce the examples ↗</a
       >
     </footer>

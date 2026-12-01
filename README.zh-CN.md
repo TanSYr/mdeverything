@@ -4,7 +4,7 @@
 
 粘贴视频链接，拖入录音，或打开字幕文件。mdeverything 会先找已有字幕，需要识别语音时才在本机运行 Whisper。一份素材可以同时得到可阅读的 Markdown、剪辑用的 SRT 和方便程序处理的 JSON。
 
-[English](README.md) · **简体中文** · [打开交互演示](https://tansyr.github.io/mdeverything/) · [本地运行](#立即体验) · [案例集](examples/README.md) · [GitHub Releases](https://github.com/TanSYr/mdeverything/releases)
+[English](README.md) · **简体中文** · [打开交互演示](https://tansyr.github.io/mdeverything/?lang=zh) · [本地运行](#立即体验) · [案例集](examples/README.zh-CN.md) · [GitHub Releases](https://github.com/TanSYr/mdeverything/releases)
 
 ![工作台把内置字幕转换为文档，并打开 Markdown 原文](docs/demo.gif)
 
@@ -16,7 +16,7 @@
 | [带滚动字幕的中文访谈](examples/field-interview/field-interview.vtt) | 搜索「两张工单」定位 **00:09** 的受访者原话，再对照导出结果，检查重复显示的提问是如何去重的。 | [Markdown](examples/field-interview/document.md) · [JSON](examples/field-interview/document.json) |
 | [一段没有字幕的语音备忘](tests/fixtures/original-speech.wav) | 试听 11 秒英文合成录音。Whisper 把第一句里的项目名听成了“MD everything”，导出稿保留了这个识别结果。 | [Markdown](examples/voice-note/document.md) · [SRT](examples/voice-note/document.srt) |
 
-每个案例都附输入、命令和生成的文件，可以自己跑一遍。[复现全部案例](examples/README.md)
+每个案例都附输入、命令和生成的文件，可以自己跑一遍。[复现全部案例](examples/README.zh-CN.md)
 
 ## 立即体验
 
