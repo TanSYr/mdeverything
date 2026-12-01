@@ -1,0 +1,35 @@
+name: Attach desktop installers
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing GitHub prerelease tag (vX.Y.Z)
+        required: true
+        type: string
+      desktop_run_id:
+        description: Successful Desktop installers workflow run ID for this tag
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: desktop-release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  attach:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify build and attach installers to the existing prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          DESKTOP_RUN_ID: ${{ inputs.desktop_run_id }}
+        run: python3 scripts/publish_desktop.py
