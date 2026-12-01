@@ -27,3 +27,5 @@ PyAV wheels separately vendor FFmpeg and codec libraries for Python audio decodi
 
 
 Desktop 0.2.7 includes the Playwright Python driver (Apache-2.0) and its revision-matched Chromium Headless Shell for public Douyin playback. Browser and helper license files are included alongside the binaries in runtime/browsers. The player opens an ephemeral guest session.
+
+The PyAV 8.1.2-1 vendor build recipe is preserved byte-for-byte in `desktop/vendor/` because its upstream tag is unavailable. Its original URL and SHA-256 remain in `desktop/vendor-sources.json`.

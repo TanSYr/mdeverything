@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Switch between English and Chinese in the public gallery and reproduction guides.
+- Retain the exact hash-verified PyAV build recipe after its upstream tag disappeared. Target macOS 14 when building the bundled FFmpeg.
+- Ad-hoc sign the macOS app and verify its signature and frozen conversion engine from the mounted DMG.
+
 ## 0.3.0
 
 - Resume CLI batches with `mde convert --resume`. Reuse completed exports after checking the source, options and output digests.

@@ -57,7 +57,8 @@
   },
   "pyav-ffmpeg-build": {
     "url": "https://codeload.github.com/PyAV-Org/pyav-ffmpeg/tar.gz/refs/tags/8.1.2-1",
-    "sha256": "a3bd63dba5336ec47766f8e59ba065d16342002d922c2f96cfed9d1a9b6da6d8"
+    "sha256": "a3bd63dba5336ec47766f8e59ba065d16342002d922c2f96cfed9d1a9b6da6d8",
+    "vendored": "vendor/pyav-ffmpeg-8.1.2-1.tar.gz"
   },
   "ctranslate2-license": {
     "url": "https://raw.githubusercontent.com/OpenNMT/CTranslate2/v4.8.3/LICENSE",

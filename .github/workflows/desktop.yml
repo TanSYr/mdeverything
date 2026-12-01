@@ -87,8 +87,21 @@ jobs:
         run: python scripts/smoke_desktop.py --engine ${{ matrix.engine }} --runtime desktop/runtime
       - name: Real model download and offline frozen speech
         run: python scripts/check_desktop_speech.py --engine ${{ matrix.engine }} --runtime desktop/runtime
-      - name: Build unsigned desktop installer
+      - name: Build desktop preview installer
         run: npm run dist --prefix desktop -- --${{ matrix.platform }} --${{ matrix.arch }}
+      - name: Verify mounted macOS application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mountpoint="$(mktemp -d)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mountpoint" desktop/release/*.dmg
+          trap 'hdiutil detach "$mountpoint"' EXIT
+          app="$mountpoint/mdeverything.app"
+          codesign --verify --deep --strict "$app"
+          engine="$app/Contents/Resources/engine/mde-engine"
+          "$engine" --self-check
+          python scripts/smoke_desktop.py --engine "$engine" --runtime "$app/Contents/Resources/runtime"
       - name: Install and test Windows application
         if: runner.os == 'Windows'
         shell: pwsh

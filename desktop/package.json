@@ -1,6 +1,6 @@
 {
   "name": "mdeverything-desktop",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turn videos into documents you own.",
   "author": "TanSYr",
   "license": "MIT",
@@ -60,7 +60,7 @@
         "dmg"
       ],
       "category": "public.app-category.productivity",
-      "identity": null,
+      "identity": "-",
       "hardenedRuntime": false,
       "notarize": false,
       "icon": "icons/icon.icns",

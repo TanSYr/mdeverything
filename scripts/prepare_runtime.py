@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def fetch(item, cache):
+    if "vendored" in item:
+        path = ROOT / "desktop" / item["vendored"]
+        content = path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != item["sha256"]:
+            raise RuntimeError(f"SHA256 mismatch: {path}")
+        return content
     destination = cache / item["sha256"]
     if not destination.exists():
         with urllib.request.urlopen(item["url"], timeout=180) as response:
