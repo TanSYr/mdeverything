@@ -6,6 +6,8 @@ Paste a video link, drop a recording, or open a subtitle file. mdeverything look
 
 **English** · [简体中文](README.zh-CN.md) · [Play the interactive demo](https://tansyr.github.io/mdeverything/?lang=en) · [Run locally](#try-it) · [Example gallery](examples/README.md) · [Releases](https://github.com/TanSYr/mdeverything/releases)
 
+**Download the desktop app** · [macOS · Apple Silicon](https://github.com/TanSYr/mdeverything/releases/download/v0.3.1/mdeverything-0.3.1-mac-arm64.dmg) · [macOS · Intel](https://github.com/TanSYr/mdeverything/releases/download/v0.3.1/mdeverything-0.3.1-mac-x64.dmg) · [Windows · x64](https://github.com/TanSYr/mdeverything/releases/download/v0.3.1/mdeverything-0.3.1-win-x64.exe)
+
 ![The local workspace converting the included subtitles and opening the resulting Markdown](docs/demo.gif)
 
 ## See what comes out
@@ -28,7 +30,7 @@ uvx --python 3.11 --from git+https://github.com/TanSYr/mdeverything.git mde serv
 
 Open **http://127.0.0.1:8765** and click **Try demo**. It runs an original subtitle file through the real converter. This first conversion needs no API key, FFmpeg or speech model.
 
-**Prefer a desktop app?** Check the assets attached to each GitHub release. A macOS desktop installer ends in `.dmg`, a Windows installer in `.exe`, and a Python package in `.whl`. Desktop builds bundle Python and the media runtime; speech weights download on first use. [Release assets](https://github.com/TanSYr/mdeverything/releases) · [Installation guide](docs/installation.md)
+Desktop installers include Python and FFmpeg. Open **Try demo** to convert the included subtitles. Speech weights download the first time you choose a model. macOS packages are ad-hoc signed and have no Apple notarization. The Windows installer is unsigned. [Installation guide](docs/installation.md) · [Checksums](https://github.com/TanSYr/mdeverything/releases/download/v0.3.1/SHA256SUMS)
 
 ### Convert from the terminal
 
