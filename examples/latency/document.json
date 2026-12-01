@@ -1,0 +1,31 @@
+{
+  "title": "latency",
+  "source": "latency.mp4",
+  "language": "zh",
+  "method": "captions",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.0,
+      "text": "前七次请求各耗时 20 毫秒，第八次用了 180 毫秒。"
+    },
+    {
+      "start": 4.0,
+      "end": 8.0,
+      "text": "总耗时是 320 毫秒，除以八次请求，平均耗时是 40 毫秒。"
+    },
+    {
+      "start": 8.0,
+      "end": 12.0,
+      "text": "排在中间的两个数都是 20 毫秒，所以中位数仍然是 20 毫秒。"
+    }
+  ],
+  "chapters": [],
+  "notes": null,
+  "warnings": [],
+  "body_markdown": null,
+  "author": null,
+  "publisher": null,
+  "published_at": null,
+  "duration": 12.0
+}

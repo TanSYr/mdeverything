@@ -1,194 +1,87 @@
-<div align="center">
-
 # mdeverything
 
-### Watch less. Keep more.
+**Turn videos and recordings into Markdown you can quote, with timestamps you can check.**
 
-**Turn videos into documents you own.**<br>
-Links, recordings and subtitles → clean, timestamped Markdown.
+Paste a video link, drop a recording, or open a subtitle file. mdeverything looks for captions first and uses local Whisper when it needs to listen. Each timed conversion produces a readable transcript, an SRT subtitle file and structured JSON.
 
-[![CI](https://github.com/TanSYr/mdeverything/actions/workflows/ci.yml/badge.svg)](https://github.com/TanSYr/mdeverything/actions/workflows/ci.yml)
-[![MIT License](https://img.shields.io/badge/license-MIT-232323.svg)](LICENSE)
-[![Desktop](https://img.shields.io/badge/desktop-macOS%20%7C%20Windows-e76a41.svg)](https://github.com/TanSYr/mdeverything/releases/tag/v0.2.0)
+**English** · [简体中文](README.zh-CN.md) · [Play the interactive demo](https://tansyr.github.io/mdeverything/) · [Run locally](#try-it) · [Example gallery](examples/README.md) · [Releases](https://github.com/TanSYr/mdeverything/releases)
 
-**English** · [简体中文](README.zh-CN.md)<br>
-[Get started](#get-started) · [Example output](examples/demo.md) · [Roadmap](docs/roadmap.md) · [Contribute](CONTRIBUTING.md)
+![The local workspace converting the included subtitles and opening the resulting Markdown](docs/demo.gif)
 
-![mdeverything workspace — a real conversion of the included demo subtitles](docs/screenshot.png)
+## See what comes out
 
-</div>
+| Try this input | What to look for | Open the actual output |
+| --- | --- | --- |
+| [Mean vs. median · MP4](examples/latency/latency.mp4) | The clip has two subtitle tracks. Select Chinese and jump to **00:04** for the calculation that gives a mean of 40 ms. | [Markdown](examples/latency/document.md) · [SRT](examples/latency/document.srt) |
+| [A field interview with rolling captions](examples/field-interview/field-interview.vtt) | Two submissions created two tickets. Find the original quote at **00:09** and see how the repeated interviewer prompt is deduplicated. | [Markdown](examples/field-interview/document.md) · [JSON](examples/field-interview/document.json) |
+| [A voice memo with no captions](tests/fixtures/original-speech.wav) | Listen to the 11-second synthetic recording. The recognizer heard the project name as “MD everything” and the output preserves that reading. | [Markdown](examples/voice-note/document.md) · [SRT](examples/voice-note/document.srt) |
 
-A useful idea should not stay trapped in a timeline. Paste a video link or drop a recording. Keep its words, timestamps and source in a file you can search, cite, edit, and give to your AI tools.
+The examples include the inputs, commands and generated files, so you can rerun them and inspect the differences. [Reproduce the cases](examples/README.md)
 
-**No account. No paid API key. Your files stay yours.**
+## Try it
 
-> **Desktop preview · v0.2.0.** macOS and Windows installers include the speech engine and runtimes. No Python setup. Initial installers are unsigned; see the [installation guide](docs/installation.md#desktop-installers). Website compatibility depends on yt-dlp and can change; “everything” is the direction, not a guarantee that every link works.
+With [uv](https://docs.astral.sh/uv/) installed, launch the local workspace directly from GitHub:
 
-The **0.2.2 source/local build** adds WeChat public article conversion (body, metadata and embedded images; Markdown/JSON, no speech model) and an independent Bilibili resolver with backup audio sources and verified range downloads. Other video platforms continue through yt-dlp. This fix is not included in the v0.2.0 download linked below; see [download fallback details](docs/installation.md#bilibili-download-fallback-021-local-candidate).
+```sh
+uvx --python 3.11 --from git+https://github.com/TanSYr/mdeverything.git mde serve
+```
 
-In the 0.2.5 local build, select **Video only** to download an MP4 without a speech model, or **Transcript and video** to keep both. Click **Save video** to export the MP4.
+Open **http://127.0.0.1:8765** and click **Try demo**. It runs an original subtitle file through the real converter. This first conversion needs no API key, FFmpeg or speech model.
 
-Local build **0.2.7** automatically tries Douyin’s official public player when yt-dlp receives a 403 or requests fresh cookies. This works with video downloads and transcription.
+**Prefer a desktop app?** Check the assets attached to each GitHub release. A macOS desktop installer ends in `.dmg`, a Windows installer in `.exe`, and a Python package in `.whl`. Desktop builds bundle Python and the media runtime; speech weights download on first use. [Release assets](https://github.com/TanSYr/mdeverything/releases) · [Installation guide](docs/installation.md)
 
-### See the real workflow
+### Convert from the terminal
 
-![Original subtitles → document preview → raw Markdown](docs/demo.gif)
-
-## Why mdeverything?
-
-- **Captions first.** Reuse existing subtitles when available. Skip speech inference and the media download when captions work.
-- **Local speech recognition.** For recordings and videos without usable captions, use local Whisper. The 0.2.3 Apple Silicon desktop build uses Metal GPU acceleration; Intel and Windows use faster-whisper on CPU. Model weights download on first use.
-- **Evidence stays attached.** Keep the full transcript, source metadata, available chapters, and timestamps. YouTube/Bilibili timestamps link back to the source; other sites link to the original page.
-- **A workspace, not a command to memorize.** Batch links, drop files, follow real progress, cancel, retry, search history and preview the document.
-- **Portable by default.** Download Markdown, SRT and JSON. Bring the Markdown to Obsidian, your editor, Git or an AI conversation.
-- **Optional local AI notes.** Use your own Ollama model. Notes are labeled separately; the full transcript remains intact even if generation fails.
-- **Start without a model.** The included original subtitle demo goes through the real conversion pipeline. No API key, account or model download needed to try it.
-
-## Get started
-
-**[Download the desktop app →](https://github.com/TanSYr/mdeverything/releases/tag/v0.2.0)**
-
-1. Choose the macOS 14+ `.dmg` for **Apple Silicon (arm64)** or **Intel (x64)**, or the Windows **x64 `.exe`**.
-2. Install and open mdeverything. Click **Try demo**, paste a video link, or drop a recording.
-3. When speech recognition is needed, the app downloads your selected model automatically. **Settings → Speech models** also lets you prepare one in advance, see progress, cancel and resume. Then local recordings work offline.
-
-The app includes Python, faster-whisper, FFmpeg and Node. You do **not** install those yourself. Model weights download separately: Tiny **75 MiB**, Base **141 MiB**, Small **464 MiB**, Medium **1.43 GiB**, Large v3 **2.88 GiB** (rounded). Captions and the demo need no speech model. AI notes remain an optional separate Ollama feature.
-
-[Installation help and unsigned-app prompts →](docs/installation.md#desktop-installers)
-
-### Run from source (developers)
-
-Python **3.11–3.13** is the recommended runtime range. FFmpeg is recommended for media processing; `.srt`/`.vtt` conversion needs neither FFmpeg nor speech models.
-
-```bash
+```sh
 git clone https://github.com/TanSYr/mdeverything.git
 cd mdeverything
-python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\Scripts\activate
-pip install -e ".[transcribe]"
-mde serve
+uv run --python 3.11 mde convert examples/demo.vtt -o notes
 ```
 
-Open **http://127.0.0.1:8765**, then click **Try the demo** or drop a file.
+Open `notes/demo/document.md`. The same folder contains `document.srt` for your editor and `document.json` with the source, extraction method and timed segments. [Read the checked-in Markdown](examples/demo.md)
 
-For YouTube, install **Deno 2.3+ or Node.js 22+** on PATH; the app detects it automatically. See [runtime setup](docs/installation.md#youtube-javascript-runtime).
+To transcribe the bundled voice memo, enable the speech dependencies and let the first run download the model:
 
-For a lightweight captions/subtitles-only installation, use `pip install -e .`. Add transcription later with `pip install -e ".[transcribe]"`.
-
-<details>
-<summary><strong>Prefer uv?</strong></summary>
-
-```bash
-uv sync --extra transcribe
-uv run mde serve
+```sh
+uv run --python 3.11 --extra transcribe mde convert tests/fixtures/original-speech.wav --language en --model base -o notes
 ```
 
-</details>
+For links or media containers, install FFmpeg with `ffprobe`. The Python edition can also enable the optional Chromium runtime for Douyin. [Runtime setup](docs/installation.md)
 
-### Docker
+### Resume a batch
 
-Build from this repository. The image includes FFmpeg and local transcription support.
+Put one file path or video URL per line in `inputs.txt`. Use the same command after an interruption:
 
-```bash
-docker compose up --build -d
+```sh
+uv run --extra transcribe mde convert --batch inputs.txt --resume -o notes
 ```
 
-Open **http://127.0.0.1:8765**. Named volumes retain job history and model weights. Stop with `docker compose down`; adding `-v` also deletes those volumes. This is a single-user local app: do not expose its port publicly.
+Completed items are reused after their exported files pass SHA-256 verification. An edited export, a changed local input or different conversion options trigger a fresh output directory. An interrupted recording starts again from the beginning of that recording. [Batch resume details](docs/batch-resume.md)
 
-### Command line
+## How a link becomes a document
 
-```bash
-# Convert the included subtitles — no model needed
-mde convert examples/demo.vtt -o ./notes
+| Source | Extraction route |
+| --- | --- |
+| YouTube and other supported video pages | yt-dlp looks for manual or automatic captions in the requested language. When usable captions are missing, mdeverything downloads audio and transcribes locally. YouTube and Bilibili timestamps link back to playback. |
+| Bilibili BV links | A dedicated adapter checks captions, tries alternate audio CDN addresses, verifies byte ranges and decodes the completed audio. yt-dlp provides a second route when the adapter cannot download. |
+| Public Douyin videos | If yt-dlp reports HTTP 403, fresh cookies or an unsupported Douyin URL, the worker tries the official public player in an isolated guest browser. A combined video-and-text job reuses its saved MP4. |
+| Local video, audio, SRT and VTT | Read an embedded text track or parse the subtitle file. For audio, the Apple Silicon desktop build uses whisper.cpp with Metal; the CPU backend uses faster-whisper with int8 inference. |
+| WeChat public **articles** | Extract the formatted body, byline, date and supported inline images when available. Export Markdown and JSON. WeChat Channels and WeCom mini-program recordings have no built-in adapter. |
 
-# Captions first, local transcription fallback
-mde convert "https://www.youtube.com/watch?v=VIDEO_ID" -o ./notes
+The workspace also offers **Video only** and **Transcript and video** for video links. Availability depends on the source and its access rules. Ongoing live streams and DRM-protected media are outside the supported inputs. [Bilibili download verification](docs/download-validation.md) · [Article extraction verification](docs/wechat-validation.md)
 
-# Your own recording
-mde convert meeting.mp4 --language en --model small -o ./notes
+## Under the hood
 
-# Batch: one URL or file path per line
-mde convert --batch inputs.txt -o ./notes
+- **One document model.** The CLI and web worker use the same pipeline and exporters. A timed segment carries its start, end and text. Markdown renders it for reading, SRT for editing and JSON for downstream tools. [Document schema](src/mdeverything/models.py) · [Exporters](src/mdeverything/export.py)
+- **A queue that survives a restart.** A local SQLite database tracks jobs. Each active conversion runs in its own worker process, so you can cancel it or retry a failed job from the library. [Job lifecycle](src/mdeverything/jobs.py)
+- **Offline recordings after setup.** Model downloads are resumable and verified against pinned revisions. Optionally run Ollama to add labeled notes alongside the full transcript. A remote Ollama endpoint receives the text you ask it to process. [Model management](src/mdeverything/speech_models.py) · [Privacy and deployment](SECURITY.md)
 
-# Check your environment
-mde doctor
+## Development
+
+```sh
+uv run --extra dev python -m pytest
+uv run --extra dev ruff check .
+uv run --extra dev ruff format --check .
 ```
 
-Every input gets its own folder containing `document.md` and `document.json`; timed media/subtitles also get `document.srt`. Existing output folders are never overwritten. CLI returns a nonzero exit code if any input fails.
-
-[Full installation and troubleshooting guide →](docs/installation.md)
-
-## What comes out?
-
-```markdown
----
-title: "From watching to knowing"
-source: "demo.vtt"
-language: "en"
-method: "subtitles"
----
-
-# From watching to knowing
-
-## Transcript
-
-**00:00:22**
-
-Next, keep the timestamps. A timestamp is more than a label:
-it is a way back to the speaker, the demonstration, and the
-context around a claim.
-```
-
-Read the [complete generated example](examples/demo.md). All example text is original and included under this repository's MIT license.
-
-## Supported inputs
-
-| Input | How it works | Notes |
-| --- | --- | --- |
-| WeChat public articles | Extract article body, metadata and embedded images | Public readable `mp.weixin.qq.com/s` links; Markdown/JSON only |
-| Video URLs | yt-dlp captions → audio → local Whisper | Individual videos, batch up to 20 links per request |
-| MP4, MOV, MKV, WebM and other media | Embedded text captions, then local Whisper | Metal on Apple Silicon in 0.2.3 |
-| MP3, WAV, M4A, FLAC, OGG and other audio | Local Whisper | First use downloads model weights |
-| SRT / WebVTT | Parse, deduplicate rolling captions, export | UTF-8; no model required |
-
-The [yt-dlp supported-sites list](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) is the upstream reference, **not a tested compatibility guarantee for this release**. Sites may require authentication or restrict access. Use only content you are authorized to access. DRM-protected content and active live streams are not supported.
-
-**Not shipped yet:** playlist expansion, speaker diarization, translation, frame OCR, PDF/general web-page conversion or hosted multi-user accounts. See the [roadmap](docs/roadmap.md).
-
-## Optional: local AI notes
-
-Install [Ollama](https://ollama.com/), download a model, then start the app with it configured:
-
-```bash
-ollama pull qwen3:8b
-MDE_OLLAMA_MODEL=qwen3:8b mde serve
-# Or: MDE_OLLAMA_MODEL=qwen3:8b mde convert meeting.wav --notes
-```
-
-Enable **Local AI notes** in the workspace. `MDE_OLLAMA_URL` defaults to `http://127.0.0.1:11434`. Long transcripts are processed in bounded chunks; notes may repeat across chunks. Generated notes are fallible and do not replace the transcript. Setting a remote Ollama URL sends transcript text to that configured server.
-
-## Local by design
-
-There is no analytics or telemetry. Desktop jobs and models live in the OS application data directory; source-edition jobs and uploads live in `~/.mdeverything` by default (change with `--data-dir` or `MDE_DATA_DIR`). Deleting a job removes its saved inputs and outputs. Website requests go to the source platform; model downloads go to the model host. Local recordings are processed on your machine. See [security and deployment boundaries](SECURITY.md).
-
-## Build with us
-
-```bash
-pip install -e ".[dev]"
-pytest
-ruff check .
-ruff format --check .
-python -m build
-```
-
-[Contributing](CONTRIBUTING.md) · [Architecture](docs/design.md) · [Release process](docs/releasing.md) · [Report a bug](https://github.com/TanSYr/mdeverything/issues/new/choose)
-
-Useful first contributions: a reproducible subtitle edge case, a clearer installation step, translation improvements, or a small independently tested input adapter. If this is useful to you, a **star** helps other people find it. A real bug report helps us make it better.
-
-## Credits
-
-Built by [TanSYr](https://github.com/TanSYr). Evolved from the author's **Video2Text** workflow. Inspired by [DownVid](https://github.com/Downvid/downvid)'s accessible video-tool experience; this is an independent implementation, not an affiliated product or a DownVid fork.
-
-Powered by [yt-dlp](https://github.com/yt-dlp/yt-dlp), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [FastAPI](https://github.com/fastapi/fastapi) and [FFmpeg](https://ffmpeg.org/). [Third-party notices](THIRD_PARTY_NOTICES.md).
-
-[MIT License](LICENSE).
+The project grew out of Video2Text and credits DownVid for the desktop workflow inspiration. Issues with a small reproducible subtitle or a public video URL help improve the next adapter. [Contributing](CONTRIBUTING.md) · [Architecture](docs/design.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

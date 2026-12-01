@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mdeverything"
-version = "0.2.7"
+version = "0.3.0"
 description = "Turn videos into portable, timestamped Markdown. Local-first, captions-first."
 readme = "README.md"
 requires-python = ">=3.11"

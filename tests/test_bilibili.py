@@ -192,8 +192,9 @@ def test_transport_curl_fallback_uses_private_config_and_api_only_cookies(tmp_pa
                 if k != "header"
             }
             Path(values["output"]).write_bytes(b"data")
-            Path(values["dump-header"]).write_text(
-                "HTTP/1.1 200 Connection established\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n"
+            # curl writes the wire-format header bytes on every operating system.
+            Path(values["dump-header"]).write_bytes(
+                b"HTTP/1.1 200 Connection established\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n"
             )
 
         def poll(self):

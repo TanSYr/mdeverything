@@ -1,0 +1,46 @@
+{
+  "title": "field-interview",
+  "source": "field-interview.vtt",
+  "language": "zh",
+  "method": "subtitles",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "text": "访谈员：你在地铁里提交报修单时，看到了什么？"
+    },
+    {
+      "start": 4.0,
+      "end": 10.0,
+      "text": "受访者：转圈转了很久，我就又点了一次。"
+    },
+    {
+      "start": 9.0,
+      "end": 15.5,
+      "text": "受访者：出站以后，收件箱里出现了两张工单。"
+    },
+    {
+      "start": 16.0,
+      "end": 21.25,
+      "text": "访谈员：如果页面告诉你“等待网络，草稿已保存”呢？"
+    },
+    {
+      "start": 22.0,
+      "end": 28.5,
+      "text": "受访者：我会把手机收起来。等提交成功了，再给我一个工单号。"
+    },
+    {
+      "start": 29.0,
+      "end": 34.75,
+      "text": "访谈员：那我们下次测试，就在点击提交时切断网络。"
+    }
+  ],
+  "chapters": [],
+  "notes": null,
+  "warnings": [],
+  "body_markdown": null,
+  "author": null,
+  "publisher": null,
+  "published_at": null,
+  "duration": 34.75
+}

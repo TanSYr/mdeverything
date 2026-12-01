@@ -6,11 +6,29 @@ import json
 import re
 import shutil
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 from . import __version__
 from .export import write_document
 from .pipeline import MODELS, convert
+from .resume import checkpoint_for
+
+
+def _export(doc, output):
+    stem = re.sub(r"[^\w\- .]", "", doc.title)[:90].strip(" .") or "document"
+    output.mkdir(parents=True, exist_ok=True)
+    destination = output / stem
+    number = 2
+    while True:
+        try:
+            destination.mkdir(exist_ok=False)
+            break
+        except FileExistsError:
+            destination = output / f"{stem}-{number}"
+            number += 1
+    write_document(doc, destination)
+    return destination
 
 
 def main(argv=None):
@@ -29,6 +47,9 @@ def main(argv=None):
     conv.add_argument("-o", "--output", type=Path, default=Path("mde-output"))
     conv.add_argument("--language", default="auto")
     conv.add_argument("--model", choices=sorted(MODELS), default="base")
+    conv.add_argument(
+        "--resume", action="store_true", help="Reuse verified outputs from earlier --resume runs"
+    )
     conv.add_argument("--notes", action="store_true", help="Generate optional local Ollama notes")
     conv.add_argument("--cookies", type=Path, help="Your Netscape cookies file (CLI only)")
     commands.add_parser("doctor", help="Check runtime dependencies")
@@ -68,26 +89,32 @@ def main(argv=None):
     failures = 0
     for source in sources:
         try:
-            doc = convert(
-                source,
-                language=args.language,
-                model=args.model,
-                notes=args.notes,
-                cookies=str(args.cookies) if args.cookies else None,
-                progress=lambda stage, percent: print(f"[{percent:3}%] {stage}", file=sys.stderr),
-            )
-            stem = re.sub(r"[^\w\- .]", "", doc.title)[:90].strip(" .") or "document"
-            args.output.mkdir(parents=True, exist_ok=True)
-            destination = args.output / stem
-            number = 2
-            while True:
-                try:
-                    destination.mkdir(exist_ok=False)
-                    break
-                except FileExistsError:
-                    destination = args.output / f"{stem}-{number}"
-                    number += 1
-            write_document(doc, destination)
+            checkpoint = None
+            if args.resume:
+                checkpoint = checkpoint_for(
+                    args.output,
+                    source,
+                    language=args.language,
+                    model=args.model,
+                    notes=args.notes,
+                    cookies=args.cookies,
+                )
+            with checkpoint.lock if checkpoint else nullcontext():
+                destination = checkpoint.completed() if checkpoint else None
+                if destination is not None:
+                    print("Reusing verified export.", file=sys.stderr)
+                else:
+                    doc = convert(
+                        source,
+                        language=args.language,
+                        model=args.model,
+                        notes=args.notes,
+                        cookies=str(args.cookies) if args.cookies else None,
+                        progress=lambda stage, percent: print(f"[{percent:3}%] {stage}", file=sys.stderr),
+                    )
+                    destination = _export(doc, args.output)
+                    if checkpoint and (not args.notes or doc.notes):
+                        checkpoint.complete(destination, timed=doc.body_markdown is None)
             print(destination.resolve() / "document.md")
         except Exception as exc:
             failures += 1

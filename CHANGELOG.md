@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Resume CLI batches with `mde convert --resume`. Reuse completed exports after checking the source, options and output digests.
+- Explore three reproducible examples with original media, timestamped Markdown, SRT and JSON in the browser gallery.
+
 ## 0.2.7
 
 - Automatically fall back to the official public Douyin player for video and transcript jobs.
