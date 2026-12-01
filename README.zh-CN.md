@@ -30,7 +30,7 @@ uvx --python 3.11 --from git+https://github.com/TanSYr/mdeverything.git mde serv
 
 打开 **http://127.0.0.1:8765**，点 **Try demo / 体验演示**。内置原创字幕会走一遍真实转换流程，这个例子无需 API Key、FFmpeg 或语音模型。
 
-安装包自带 Python 和 FFmpeg。打开后点「试用示例」就能转换自带字幕，首次转录无字幕音视频时再下载模型。macOS 包使用临时签名，未经 Apple 公证。Windows 安装包未做发行者签名。[安装说明](docs/installation.md) · [校验文件](https://github.com/TanSYr/mdeverything/releases/download/v0.3.1/SHA256SUMS)
+安装包自带 Python 和 FFmpeg。打开后点「体验演示」就能转换自带字幕，首次转录无字幕音视频时再下载模型。macOS 包使用临时签名，未经 Apple 公证。Windows 安装包未做发行者签名。[安装说明](docs/installation.md) · [校验文件](https://github.com/TanSYr/mdeverything/releases/download/v0.3.1/SHA256SUMS)
 
 ### 在终端转换
 
